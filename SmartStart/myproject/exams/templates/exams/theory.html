@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 800px;">
+  <a href="{% url 'subject_detail' topic.subject.id %}" style="color: var(--text-muted); text-decoration: none; margin-bottom: 20px; display: inline-block;">&larr; Назад к темам</a>
+  <div class="card">
+    <h2 style="margin-bottom: 20px; color: var(--primary);">{{ topic.title }}</h2>
+    <div style="font-size: 1.1rem; line-height: 1.8;">
+      {{ theory.content|safe }}
+    </div>
+    
+    <div style="margin-top: 40px; text-align: center;">
+      {% if topic.questions.exists %}
+        <a href="{% url 'practice_view' topic.id %}" class="btn">Перейти к тесту</a>
+      {% else %}
+        <a href="{% url 'subject_detail' topic.subject.id %}" class="btn">Вернуться к списку тем</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

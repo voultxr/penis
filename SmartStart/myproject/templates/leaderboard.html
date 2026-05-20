@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 800px;">
+  <div style="text-align: center; margin-bottom: 40px; margin-top: 20px;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Топ учеников <i class="fas fa-trophy" style="color: #f1c40f;"></i></h1>
+    <p style="color: var(--text-muted); font-size: 1.1rem;">Рейтинг формируется на основе количества решенных заданий и регулярности занятий.</p>
+  </div>
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+      <thead style="background-color: rgba(16, 185, 129, 0.1);">
+        <tr>
+          <th style="padding: 15px 20px; color: var(--text-muted); font-weight: 600; width: 10%;">Место</th>
+          <th style="padding: 15px 20px; color: var(--text-muted); font-weight: 600; width: 40%;">Ученик</th>
+          <th style="padding: 15px 20px; color: var(--text-muted); font-weight: 600; text-align: center;">Очки</th>
+          <th style="padding: 15px 20px; color: var(--text-muted); font-weight: 600; text-align: center;">Дней подряд</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leader in leaders %}
+        <tr style="border-bottom: 1px solid var(--border-color); background-color: {% if request.user.username == leader.username %}rgba(16, 185, 129, 0.05){% else %}transparent{% endif %}; transition: 0.2s;">
+          <td style="padding: 20px; font-weight: bold; font-size: 1.2rem; color: {% if forloop.counter == 1 %}#f1c40f{% elif forloop.counter == 2 %}#bdc3c7{% elif forloop.counter == 3 %}#cd7f32{% else %}var(--text-main){% endif %};">
+            {% if forloop.counter <= 3 %}<i class="fas fa-medal"></i>{% else %}#{{ forloop.counter }}{% endif %}
+          </td>
+          <td style="padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 35px; height: 35px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1rem;">
+                {{ leader.username|make_list|first|upper }}
+              </div>
+              <span style="font-weight: 600; font-size: 1.1rem; color: var(--text-main);">
+                {{ leader.username }}
+                {% if request.user.username == leader.username %}<span style="font-size: 0.8rem; color: var(--primary); margin-left: 5px;">(Вы)</span>{% endif %}
+              </span>
+            </div>
+          </td>
+          <td style="padding: 20px; text-align: center; font-weight: bold; color: var(--primary); font-size: 1.2rem;">
+            {{ leader.score }}
+          </td>
+          <td style="padding: 20px; text-align: center; color: var(--text-muted); font-weight: bold;">
+            <i class="fas fa-fire" style="color: #e74c3c;"></i> {{ leader.streak }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" style="padding: 40px; text-align: center; color: var(--text-muted);">Пока нет учеников в рейтинге.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+  <div class="card" style="text-align: center; margin-top: 50px;">
+    <h2>Результаты пробного экзамена</h2>
+    <p style="font-size: 1.2rem; margin: 20px 0;">Предмет: <strong>{{ result.subject.name }}</strong></p>
+    
+    <div style="margin: 30px 0;">
+      <div style="font-size: 4rem; font-weight: 800; color: var(--primary);">
+        {{ result.score }} <span style="font-size: 2rem; color: var(--text-muted);">/ {{ result.total_questions }}</span>
+      </div>
+      <p style="color: var(--text-muted); margin-top: 10px;">Правильных ответов</p>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <a href="{% url 'subject_detail' result.subject.id %}" class="btn" style="flex: 1; text-align: center;">Вернуться к предмету</a>
+      <button onclick="window.print()" class="btn" style="background-color: var(--text-muted); color: white; padding: 12px 20px;">
+        <i class="fas fa-print"></i> Печать
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+  {% if result.score == result.total_questions and result.total_questions > 0 %}
+  document.addEventListener('DOMContentLoaded', function() {
+    var duration = 3 * 1000;
+    var animationEnd = Date.now() + duration;
+    var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    var interval = setInterval(function() {
+      var timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      var particleCount = 50 * (timeLeft / duration);
+      confetti(Object.assign({}, defaults, { particleCount,
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+      }));
+      confetti(Object.assign({}, defaults, { particleCount,
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+      }));
+    }, 250);
+  });
+  {% endif %}
+</script>
+
+<style>
+  @media print {
+    body * { visibility: hidden; }
+    .card, .card * { visibility: visible; }
+    .card { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: 2px solid #ccc; }
+    .btn { display: none !important; }
+  }
+</style>
+{% endblock %}

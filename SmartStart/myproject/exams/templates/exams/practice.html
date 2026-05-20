@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 800px;">
+  <a href="{% url 'subject_detail' topic.subject.id %}" style="color: var(--text-muted); text-decoration: none; margin-bottom: 20px; display: inline-block;">&larr; Назад к темам</a>
+  <div class="card">
+    <h2 style="margin-bottom: 10px;">Тест: {{ topic.title }}</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Вопросов: {{ questions|length }}</p>
+
+    <form method="post" action="{% url 'practice_view' topic.id %}">
+      {% csrf_token %}
+      {% for question in questions %}
+        <div style="margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+          <div style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 15px;">
+            <strong>{{ forloop.counter }}.</strong> {{ question.text|safe }}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+              <input type="radio" name="question_{{ question.id }}" value="a" required> {{ question.option_a }}
+            </label>
+            <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+              <input type="radio" name="question_{{ question.id }}" value="b" required> {{ question.option_b }}
+            </label>
+            <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+              <input type="radio" name="question_{{ question.id }}" value="c" required> {{ question.option_c }}
+            </label>
+            <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+              <input type="radio" name="question_{{ question.id }}" value="d" required> {{ question.option_d }}
+            </label>
+          </div>
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Завершить тест</button>
+    </form>
+  </div>
+</div>
+<style>
+  .answer-label:hover {
+    border-color: var(--primary);
+    background-color: rgba(16, 185, 129, 0.05);
+  }
+</style>
+{% endblock %}

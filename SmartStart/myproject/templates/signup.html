@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Регистрация | Умный Старт</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    .error-message {
+      color: #e74c3c;
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+
+    .input-group.has-error input {
+      border-color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <!-- Анимированный фон -->
+  <div class="animated-bg" id="animated-bg"></div>
+
+  <!-- Анимация загрузки -->
+  <div class="loader" id="loader"></div>
+
+  <header>
+    <h1 data-aos="fade-down">Создайте аккаунт</h1>
+    <p class="description" data-aos="fade-up">Введите данные, чтобы начать подготовку.</p>
+  </header>
+
+  <section class="features" style="padding: 30px 20px;">
+    <div class="modal-content" style="max-width: 500px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: var(--shadow); padding: 40px;">
+      <h2>Регистрация</h2>
+
+      {% if form.non_field_errors %}
+        <div class="error-message">
+          {% for error in form.non_field_errors %}
+            {{ error }}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="input-group {% if form.username.errors %}has-error{% endif %}">
+          <i class="fas fa-user"></i>
+          <input type="text" name="username" placeholder="Имя пользователя" required />
+          {% if form.username.errors %}
+            <div class="error-message">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="input-group {% if form.email.errors %}has-error{% endif %}">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="email" placeholder="Email" required />
+          {% if form.email.errors %}
+            <div class="error-message">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="input-group {% if form.password1.errors %}has-error{% endif %}">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password1" placeholder="Пароль" required />
+          {% if form.password1.errors %}
+            <div class="error-message">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="input-group {% if form.password2.errors %}has-error{% endif %}">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password2" placeholder="Подтвердите пароль" required />
+          {% if form.password2.errors %}
+            <div class="error-message">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="modal-btn">Зарегистрироваться</button>
+      </form>
+
+      <div class="switch-form">
+        Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align: center; padding: 20px; background: var(--secondary); color: white; margin-top: 40px;">
+    &copy; 2025 Умный Старт. Все права защищены.
+  </footer>
+
+  <script>
+    // Анимированный фон
+    function createParticles() {
+      const container = document.getElementById('animated-bg');
+      const particleCount = 15;
+      const colors = ['rgba(39, 174, 96, 0.1)', 'rgba(52, 152, 219, 0.1)'];
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+
+        const size = Math.random() * 20 + 5;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+
+        particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        const duration = Math.random() * 20 + 10;
+        const delay = Math.random() * 5;
+        const x = (Math.random() - 0.5) * 100;
+        const y = (Math.random() - 0.5) * 100;
+
+        particle.style.animation = `floatParticle ${duration}s linear ${delay}s infinite`;
+        particle.style.transform = `translate3d(${x}vw, ${y}vh, 0)`;
+
+        container.appendChild(particle);
+      }
+    }
+
+    window.addEventListener('load', createParticles);
+  </script>
+</body>
+</html>
+{% endblock %}

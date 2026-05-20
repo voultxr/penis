@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 800px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <a href="{% url 'subject_detail' subject.id %}" style="color: var(--text-muted); text-decoration: none;">&larr; Отменить и выйти</a>
+    <div style="font-weight: bold; color: #e74c3c; font-size: 1.2rem;">
+      <i class="fas fa-stopwatch"></i> <span id="timer">45:00</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom: 10px;">Пробный экзамен: {{ subject.name }}</h2>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Вопросов: {{ questions|length }}</p>
+
+    {% if not questions %}
+      <p style="color: var(--text-muted);">В базе пока нет вопросов для пробника.</p>
+    {% else %}
+      <form id="mockForm" method="post" action="{% url 'mock_exam_view' subject.id %}">
+        {% csrf_token %}
+        {% for question in questions %}
+          <div style="margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+            <div style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 15px;">
+              <strong>{{ forloop.counter }}.</strong> {{ question.text|safe }}
+            </div>
+            <input type="hidden" name="question_ids" value="{{ question.id }}">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+                <input type="radio" name="question_{{ question.id }}" value="a"> {{ question.option_a }}
+              </label>
+              <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+                <input type="radio" name="question_{{ question.id }}" value="b"> {{ question.option_b }}
+              </label>
+              <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+                <input type="radio" name="question_{{ question.id }}" value="c"> {{ question.option_c }}
+              </label>
+              <label class="answer-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; transition: var(--transition);">
+                <input type="radio" name="question_{{ question.id }}" value="d"> {{ question.option_d }}
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px; font-size: 1.2rem; padding: 15px;">Сдать работу</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+<style>
+  .answer-label:hover {
+    border-color: var(--primary);
+    background-color: rgba(16, 185, 129, 0.05);
+  }
+</style>
+<script>
+  let time = 45 * 60; // 45 minutes
+  const timerEl = document.getElementById('timer');
+  const interval = setInterval(() => {
+    time--;
+    const m = Math.floor(time / 60).toString().padStart(2, '0');
+    const s = (time % 60).toString().padStart(2, '0');
+    timerEl.innerText = `${m}:${s}`;
+    if (time <= 0) {
+      clearInterval(interval);
+      document.getElementById('mockForm').submit();
+    }
+  }, 1000);
+</script>
+{% endblock %}

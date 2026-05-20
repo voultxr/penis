@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; text-align: center;">
+  <div style="font-size: 8rem; font-weight: 800; color: var(--primary); line-height: 1;">404</div>
+  <h2 style="margin: 20px 0; font-size: 2rem;">Похоже, эта страница ушла на экзамен...</h2>
+  <p style="color: var(--text-muted); font-size: 1.2rem; max-width: 600px; margin-bottom: 40px;">Мы не смогли найти то, что вы искали. Возможно, ссылка устарела или страница была перемещена.</p>
+  <a href="{% url 'dashboard' %}" class="btn" style="padding: 15px 30px; font-size: 1.1rem; border-radius: 30px;"><i class="fas fa-home"></i> Вернуться в кабинет</a>
+</div>
+{% endblock %}

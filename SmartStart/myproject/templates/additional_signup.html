@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+  <div class="card" style="text-align: center; margin-top: 50px;">
+    <h2>Добро пожаловать в SmartStart!</h2>
+    <p style="color: var(--text-muted); margin: 15px 0 30px;">Выберите экзамен, к которому будете готовиться, чтобы мы подобрали для вас материалы.</p>
+    
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; gap: 20px; justify-content: center; margin-bottom: 30px;">
+        <label id="oge-label" style="flex: 1; border: 2px solid var(--border-color); border-radius: 12px; padding: 30px; cursor: pointer; transition: var(--transition);">
+          <input type="radio" name="exam_type" value="OGE" style="display: none;" onchange="updateSelection()">
+          <h3 style="font-size: 2rem; margin-bottom: 10px; color: var(--text-main);">ОГЭ</h3>
+          <p style="color: var(--text-muted);">9 класс</p>
+        </label>
+        <label id="ege-label" style="flex: 1; border: 2px solid var(--border-color); border-radius: 12px; padding: 30px; cursor: pointer; transition: var(--transition);">
+          <input type="radio" name="exam_type" value="EGE" style="display: none;" onchange="updateSelection()">
+          <h3 style="font-size: 2rem; margin-bottom: 10px; color: var(--text-main);">ЕГЭ</h3>
+          <p style="color: var(--text-muted);">11 класс</p>
+        </label>
+      </div>
+      <div style="margin-bottom: 30px;">
+        <h3 style="margin-bottom: 15px; text-align: left; font-size: 1.2rem;">Выберите дополнительные предметы:</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; text-align: left; margin-bottom: 15px;">Русский язык и Математика будут добавлены автоматически.</p>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 15px;">
+          {% for sub in subjects %}
+          <label id="sub-label-{{ forloop.counter }}" style="border: 2px solid var(--border-color); border-radius: 12px; padding: 15px 10px; cursor: pointer; transition: var(--transition); display: block;">
+            <input type="checkbox" name="subjects" value="{{ sub.name }}" style="display: none;" onchange="updateSubSelection(this, 'sub-label-{{ forloop.counter }}')">
+            <i class="{{ sub.icon }}" style="font-size: 1.5rem; color: var(--text-muted); margin-bottom: 10px; transition: var(--transition);" id="sub-icon-{{ forloop.counter }}"></i>
+            <div style="font-weight: bold; font-size: 0.95rem;">{{ sub.name }}</div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn" style="width: 100%;">Начать подготовку</button>
+    </form>
+  </div>
+</div>
+<script>
+  function updateSelection() {
+    const oge = document.querySelector('input[value="OGE"]').checked;
+    const ege = document.querySelector('input[value="EGE"]').checked;
+    document.getElementById('oge-label').style.borderColor = oge ? 'var(--primary)' : 'var(--border-color)';
+    document.getElementById('oge-label').style.backgroundColor = oge ? 'rgba(16, 185, 129, 0.1)' : 'transparent';
+    document.getElementById('ege-label').style.borderColor = ege ? 'var(--primary)' : 'var(--border-color)';
+    document.getElementById('ege-label').style.backgroundColor = ege ? 'rgba(16, 185, 129, 0.1)' : 'transparent';
+  }
+
+  function updateSubSelection(checkbox, labelId) {
+    const label = document.getElementById(labelId);
+    const icon = document.getElementById('sub-icon-' + labelId.split('-')[2]);
+    if (checkbox.checked) {
+      label.style.borderColor = 'var(--primary)';
+      label.style.backgroundColor = 'rgba(16, 185, 129, 0.05)';
+      icon.style.color = 'var(--primary)';
+    } else {
+      label.style.borderColor = 'var(--border-color)';
+      label.style.backgroundColor = 'transparent';
+      icon.style.color = 'var(--text-muted)';
+    }
+  }
+</script>
+{% endblock %}

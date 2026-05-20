@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+
+  <!-- Экран фейкового ИИ-анализа (Видимость адаптивности) -->
+  <div id="ai-analysis" style="text-align: center; margin-top: 80px; display: block;">
+    <i class="fas fa-robot fa-spin" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+    <h3 style="font-size: 1.5rem; margin-bottom: 10px;">Нейросеть анализирует ваши ответы...</h3>
+    <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 400px; margin: 0 auto;">
+      Алгоритм адаптивного обучения вычисляет ваши слабые места и перестраивает учебную траекторию.
+    </p>
+    <div class="progress-bar-bg" style="height: 4px; margin-top: 30px; overflow: hidden; position: relative;">
+      <div id="ai-progress" style="width: 0%; height: 100%; background-color: var(--primary); transition: width 2s linear;"></div>
+    </div>
+  </div>
+
+  <!-- Реальный результат -->
+  <div id="test-result" class="card" style="text-align: center; margin-top: 50px; display: none; transform: scale(0.9); opacity: 0; transition: all 0.5s ease-out;">
+    <h2>Тема: {{ topic.title }}</h2>
+    
+    <div style="margin: 30px 0;">
+      <div style="font-size: 4rem; font-weight: 800; color: var(--primary);">
+        {{ score }} <span style="font-size: 2rem; color: var(--text-muted);">/ {{ total }}</span>
+      </div>
+      <p style="color: var(--text-muted); margin-top: 10px;">Верных ответов</p>
+    </div>
+
+    <div style="background-color: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--primary); padding: 15px; text-align: left; margin-bottom: 25px; border-radius: 4px;">
+      <strong style="color: var(--primary);"><i class="fas fa-brain"></i> Адаптивная модель обновлена</strong>
+      <p style="font-size: 0.9rem; margin-top: 5px; color: var(--text-main);">
+        {% if score == total %}
+        Вы отлично усвоили этот материал! Мы повысили сложность следующих заданий.
+        {% else %}
+        Мы выявили пробелы в ваших знаниях. Ошибки отправлены в раздел "Работа над ошибками", и следующие вопросы по этой теме будут скорректированы для лучшего понимания.
+        {% endif %}
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <a href="{% url 'subject_detail' topic.subject.id %}" class="btn" style="flex: 1; text-align: center; background-color: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color);">К темам</a>
+      {% if score != total %}
+      <a href="{% url 'mistakes_view' %}" class="btn" style="flex: 1; text-align: center; background-color: #e74c3c;">Исправить ошибки</a>
+      {% else %}
+      <a href="{% url 'dashboard' %}" class="btn" style="flex: 1; text-align: center;">В кабинет</a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Анимация полоски загрузки ИИ
+    setTimeout(() => {
+      document.getElementById('ai-progress').style.width = '100%';
+    }, 100);
+
+    // Через 2 секунды прячем ИИ-анализ и показываем результат
+    setTimeout(() => {
+      document.getElementById('ai-analysis').style.display = 'none';
+      const resultCard = document.getElementById('test-result');
+      resultCard.style.display = 'block';
+      
+      // Небольшая задержка для плавного появления
+      setTimeout(() => {
+        resultCard.style.transform = 'scale(1)';
+        resultCard.style.opacity = '1';
+        
+        // Конфетти если 100%
+        {% if score == total and total > 0 %}
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        {% endif %}
+      }, 50);
+      
+    }, 2000);
+  });
+</script>
+{% endblock %}

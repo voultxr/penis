@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width: 900px;">
+  
+  <!-- Hero Banner -->
+  <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%); border: 1px solid var(--primary); border-radius: 16px; padding: 40px; margin-bottom: 30px; position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center;">
+    
+    <div style="position: relative; z-index: 2;">
+      <a href="{% url 'dashboard' %}" style="color: var(--text-muted); text-decoration: none; margin-bottom: 15px; display: inline-flex; align-items: center; gap: 5px; font-size: 0.95rem; transition: var(--transition);">&larr; Вернуться в кабинет</a>
+      <h1 style="font-size: 2.5rem; font-weight: 800; margin: 0 0 10px 0; color: var(--text-main);">{{ subject.name }}</h1>
+      <p style="color: var(--text-muted); font-size: 1.1rem; margin: 0;">Темы, тесты и подготовка к экзамену</p>
+    </div>
+
+    <div style="position: relative; z-index: 2; text-align: right;">
+      <a href="{% url 'mock_exam_view' subject.id %}" class="btn" style="background-color: var(--primary); color: white; border-radius: 30px; padding: 15px 30px; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); display: inline-flex; align-items: center; gap: 8px;">
+        <i class="fas fa-stopwatch"></i> Сдать пробник
+      </a>
+    </div>
+
+    <!-- Декоративный элемент -->
+    <i class="fas fa-book-reader" style="position: absolute; right: -20px; bottom: -20px; font-size: 12rem; color: var(--primary); opacity: 0.05; z-index: 1;"></i>
+  </div>
+
+  <!-- Segmented Control Tabs -->
+  <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 5px; display: inline-flex; gap: 5px; margin-bottom: 30px;">
+    <button onclick="switchTab('lectures', this)" class="tab-btn active" style="padding: 10px 25px; border-radius: 8px; border: none; background: rgba(16, 185, 129, 0.1); color: var(--primary); font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px;">
+      <i class="fas fa-book-open"></i> Лекции
+    </button>
+    <button onclick="switchTab('tests', this)" class="tab-btn" style="padding: 10px 25px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px;">
+      <i class="fas fa-tasks"></i> Тесты
+    </button>
+  </div>
+
+  <!-- Вкладка Лекции -->
+  <div id="content-lectures" class="tab-content" style="display: block; animation: fadeIn 0.3s ease-in-out;">
+    <div style="position: relative; margin-bottom: 25px;">
+      <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+      <input type="text" id="lectureSearch" placeholder="Найти лекцию..." style="width: 100%; padding: 15px 15px 15px 45px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 1rem; transition: var(--transition); outline: none;" oninput="filterLectures()">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 15px;" id="lectures-list">
+      {% for item in topic_data %}
+        {% if item.theory %}
+        <a href="{% url 'theory_view' item.topic.id %}" class="lecture-card" style="display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; text-decoration: none; color: inherit; transition: all 0.2s ease;">
+          <div>
+            <h3 class="lecture-title" style="margin: 0 0 8px 0; font-size: 1.2rem;">{{ item.topic.title }}</h3>
+            {% if item.progress.theory_read %}
+              <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; padding: 4px 10px; border-radius: 20px; background-color: rgba(16, 185, 129, 0.1); color: var(--primary);">
+                <i class="fas fa-check-circle"></i> Прочитано
+              </span>
+            {% else %}
+              <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; padding: 4px 10px; border-radius: 20px; background-color: rgba(231, 76, 60, 0.1); color: #e74c3c;">
+                <i class="fas fa-circle-notch"></i> Не прочитано
+              </span>
+            {% endif %}
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.2rem; transition: transform 0.2s;">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Вкладка Тесты -->
+  <div id="content-tests" class="tab-content" style="display: none; animation: fadeIn 0.3s ease-in-out;">
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      {% for item in topic_data %}
+        {% if item.has_practice %}
+        <a href="{% url 'practice_view' item.topic.id %}" class="lecture-card" style="display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; text-decoration: none; color: inherit; transition: all 0.2s ease;">
+          <div>
+            <h3 style="margin: 0 0 8px 0; font-size: 1.2rem;">{{ item.topic.title }}</h3>
+            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; padding: 4px 10px; border-radius: 20px; background-color: rgba(16, 185, 129, 0.05); border: 1px solid var(--primary); color: var(--primary);">
+              <i class="fas fa-bullseye"></i> Результат: {{ item.progress.correct_answers }} / {{ item.total_questions }}
+            </span>
+          </div>
+          <div style="padding: 10px 20px; border-radius: 8px; background-color: transparent; border: 1px solid var(--primary); color: var(--primary); font-weight: 600; font-size: 0.95rem; transition: all 0.2s;">
+            Решать тест
+          </div>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .lecture-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    border-color: var(--primary);
+  }
+
+  .lecture-card:hover .fa-chevron-right {
+    transform: translateX(3px);
+  }
+
+  .lecture-card:hover div[style*="padding: 10px 20px"] {
+    background-color: var(--primary) !important;
+    color: white !important;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+  }
+</style>
+
+<script>
+  function switchTab(tabName, btn) {
+    // Сброс активных кнопок
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.style.background = 'transparent';
+      b.style.color = 'var(--text-muted)';
+      b.classList.remove('active');
+    });
+    // Активация нажатой
+    btn.style.background = 'rgba(16, 185, 129, 0.1)';
+    btn.style.color = 'var(--primary)';
+    btn.classList.add('active');
+    
+    // Переключение контента
+    document.getElementById('content-lectures').style.display = tabName === 'lectures' ? 'block' : 'none';
+    document.getElementById('content-tests').style.display = tabName === 'tests' ? 'block' : 'none';
+  }
+
+  function filterLectures() {
+    const query = document.getElementById('lectureSearch').value.toLowerCase();
+    const cards = document.querySelectorAll('#lectures-list .lecture-card');
+    
+    cards.forEach(card => {
+      const title = card.querySelector('.lecture-title').textContent.toLowerCase();
+      if (title.includes(query)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}

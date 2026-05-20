@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<header>
+  <h1>Готовься к ОГЭ и ЕГЭ с умом</h1>
+  <p class="description">Интерактивные тренажёры, пробные экзамены, теория и персональная статистика.</p>
+  <a href="#" class="btn" onclick="document.getElementById('registerModal').classList.add('active'); return false;">Начать готовиться</a>
+</header>
+
+<div class="container">
+  <h2 style="text-align: center; margin-bottom: 40px;">Почему выбирают нас</h2>
+  <div class="grid">
+    <div class="card" style="text-align: center;">
+      <i class="fas fa-brain" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+      <h3>Интеллектуальные тренажёры</h3>
+      <p>Адаптивные задания, которые подстраиваются под уровень знаний.</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <i class="fas fa-clock" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+      <h3>Экзаменационный режим</h3>
+      <p>Пробники с таймером и ограничениями, как на настоящем экзамене.</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <i class="fas fa-chart-line" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+      <h3>Статистика прогресса</h3>
+      <p>Отслеживай, как растёт твой уровень, и работай над слабыми местами.</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <i class="fas fa-book-open" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+      <h3>Теория и разбор</h3>
+      <p>Полезные материалы и пошаговые объяснения к каждому заданию.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 SmartStart. Все права защищены.</p>
+</footer>
+
+{% endblock %}

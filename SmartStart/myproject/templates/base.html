@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartStart - Подготовка к ОГЭ и ЕГЭ</title>
+  {% load static %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{% url 'home' %}" class="logo">SmartStart</a>
+    <div class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'leaderboard' %}" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+          <i class="fas fa-trophy"></i> Рейтинг
+        </a>
+        <a href="{% url 'profile_settings' %}" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+          <i class="fas fa-cog"></i> Настройки
+        </a>
+        <a href="{% url 'dashboard' %}" style="display: flex; align-items: center; gap: 8px;">
+          <div style="width: 30px; height: 30px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+            {{ user.username|make_list|first|upper }}
+          </div>
+          Кабинет
+        </a>
+      {% else %}
+        <a href="#" onclick="document.getElementById('loginModal').classList.add('active'); return false;" class="btn-login">Войти</a>
+      {% endif %}
+      <button class="theme-toggle" id="themeToggleBtn" title="Переключить тему"><i class="fas fa-moon"></i></button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper" style="padding-top: 70px;">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Floating AI Assistant -->
+  <div class="fab-container">
+    <div class="fab-btn" onclick="document.getElementById('aiChatBox').classList.toggle('active')">
+      <i class="fas fa-robot"></i>
+    </div>
+  </div>
+
+  <!-- AI Chat Modal -->
+  <div class="ai-chat-box" id="aiChatBox">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;">
+      <h3 style="font-size: 1.1rem; color: var(--primary);"><i class="fas fa-brain"></i> Smart AI</h3>
+      <i class="fas fa-times" style="cursor: pointer; color: var(--text-muted);" onclick="document.getElementById('aiChatBox').classList.remove('active')"></i>
+    </div>
+    <p style="color: var(--text-main); font-size: 0.95rem; line-height: 1.4;">
+      Привет! Я ваш персональный ИИ-ассистент. Задайте мне вопрос по любому предмету, и я помогу вам подготовиться к экзамену.
+    </p>
+    <div class="ai-typing">
+      Слушаю вас <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <input type="text" placeholder="Функция в разработке..." style="width: 100%; padding: 10px; margin-top: 15px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); outline: none;" disabled>
+  </div>
+
+  {% if not user.is_authenticated %}
+  <!-- Модальное окно регистрации -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="document.getElementById('registerModal').classList.remove('active');">&times;</span>
+      <h2 style="margin-bottom: 20px;">Создать аккаунт</h2>
+      <form id="registerForm" method="post" action="{% url 'signup' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <input type="text" name="username" placeholder="Имя пользователя" required />
+        </div>
+        <div class="form-group">
+          <input type="email" name="email" placeholder="Email" required />
+        </div>
+        <div class="form-group">
+          <input type="password" name="password1" placeholder="Пароль" required />
+        </div>
+        <div class="form-group">
+          <input type="password" name="password2" placeholder="Подтвердите пароль" required />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Зарегистрироваться</button>
+        <div id="registerError" style="color: #e74c3c; margin-top: 10px; font-size: 0.9rem; text-align: center;"></div>
+      </form>
+      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem;">
+        Уже есть аккаунт? <a href="#" onclick="document.getElementById('registerModal').classList.remove('active'); document.getElementById('loginModal').classList.add('active'); return false;" style="color: var(--primary);">Войти</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Модальное окно входа -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="document.getElementById('loginModal').classList.remove('active');">&times;</span>
+      <h2 style="margin-bottom: 20px;">Вход</h2>
+      <form id="loginForm" method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <input type="text" name="username" placeholder="Логин или Email" required />
+        </div>
+        <div class="form-group">
+          <input type="password" name="password" placeholder="Пароль" required />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Войти</button>
+        <div id="loginError" style="color: #e74c3c; margin-top: 10px; font-size: 0.9rem; text-align: center;"></div>
+      </form>
+      <div style="text-align: center; margin-top: 15px;">
+        <a href="{% url 'password_reset' %}" style="color: var(--text-muted); font-size: 0.9rem;">Забыли пароль?</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script>
+    // NProgress logic
+    NProgress.configure({ showSpinner: false, minimum: 0.2 });
+    window.addEventListener('beforeunload', () => NProgress.start());
+    document.addEventListener('DOMContentLoaded', () => {
+      NProgress.done();
+    });
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const htmlEl = document.documentElement;
+
+    function updateThemeIcon() {
+      if (htmlEl.getAttribute('data-theme') === 'dark') {
+        themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+      } else {
+        themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = htmlEl.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon();
+    });
+
+    updateThemeIcon();
+
+    {% if not user.is_authenticated %}
+    // Обработка форм AJAX
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                window.location.href = data.redirect_url;
+            } else {
+                document.getElementById('loginError').textContent = data.error || 'Ошибка входа';
+            }
+        });
+      });
+    }
+
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+      registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                window.location.href = data.redirect_url;
+            } else {
+                if (data.errors) {
+                    const msg = Object.values(data.errors).join(", ");
+                    document.getElementById('registerError').textContent = msg;
+                } else {
+                    document.getElementById('registerError').textContent = data.error || 'Ошибка регистрации';
+                }
+            }
+        });
+      });
+    }
+    {% endif %}
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
